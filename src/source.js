@@ -169,15 +169,30 @@ function fitVim(cm, view, scroller) {
   if (scroller) {
     // the plugin's "local" coordinates start at the top of the text
     const top = () => scroller.getBoundingClientRect().top - view.contentDOM.getBoundingClientRect().top
-    cm.getScrollInfo = () => ({
-      left: scroller.scrollLeft,
-      top: top(),
-      height: scroller.scrollHeight,
-      width: scroller.scrollWidth,
-      clientHeight: scroller.clientHeight,
-      clientWidth: scroller.clientWidth,
-    })
+    // The scrolling of a command just before (60G) waits for the next frame, and the first question
+    // about the layout carries it out. The plugin reads where the text is and then asks, so with
+    // both in one frame (a mapping, fast typing) 60Gzt was off by that scroll: settle it first.
+    const settle = () => view.elementAtHeight(0) // any layout question does
+    for (const name of ['charCoords', 'coordsChar']) {
+      const measure = cm[name].bind(cm)
+      cm[name] = (...args) => {
+        settle()
+        return measure(...args)
+      }
+    }
+    cm.getScrollInfo = () => {
+      settle()
+      return {
+        left: scroller.scrollLeft,
+        top: top(),
+        height: scroller.scrollHeight,
+        width: scroller.scrollWidth,
+        clientHeight: scroller.clientHeight,
+        clientWidth: scroller.clientWidth,
+      }
+    }
     cm.scrollTo = (_x, y) => {
+      settle()
       if (y != null) scroller.scrollTop += y - top()
     }
     // CTRL-F / CTRL-B: this is only asked for a move by pages. The text moves by a page (less two

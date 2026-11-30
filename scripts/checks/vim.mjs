@@ -60,6 +60,12 @@ const pmCursor = (page) =>
       y: y != null ? Math.round(y - box.top) : null,
     }
   })
+/** keys that arrive within one frame, as from a mapping or very fast typing: no layout in between */
+const burst = (page, keys) =>
+  page.evaluate((ks) => {
+    const el = document.querySelector('#source .cm-content')
+    for (const key of ks) el.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode: key.toUpperCase().charCodeAt(0), shiftKey: /[A-Z]/.test(key), bubbles: true, cancelable: true }))
+  }, [...keys])
 const ex = async (page, cmd) => {
   await page.keyboard.press('Escape')
   await page.keyboard.type(':' + cmd)
@@ -143,6 +149,21 @@ export const scenes = {
       await wait(300)
       const zz = await srcCursor(page)
       check('zz centers the line', zz.y != null && Math.abs(zz.y - view / 2) < lineH * 2.5, `${zz.y} of ${view}`)
+      // the same when G's own scrolling is still pending as the second command runs
+      for (const [keys, ok] of [
+        ['zt', (y) => y < lineH * 2.5],
+        ['zz', (y) => Math.abs(y - view / 2) < lineH * 2.5],
+        ['zb', (y) => y > view - lineH * 2.5 && y < view],
+      ]) {
+        await page.keyboard.type('gg')
+        await wait(300)
+        await burst(page, '60G' + keys)
+        await wait(300)
+        const c = await srcCursor(page)
+        check(`60G${keys} within one frame`, c.y != null && ok(c.y), JSON.stringify(c))
+      }
+      await page.keyboard.type('zz')
+      await wait(300)
       // H / L: the first and last line that can be seen (the text itself hardly moves)
       const before = await top(page)
       await page.keyboard.type('H')

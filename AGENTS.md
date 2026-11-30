@@ -222,3 +222,4 @@ Add a row when you finish a piece of work (newest last). Keep it short.
 | Claude Opus 5.5 | Claude Code | 2026-11-27 | Footnotes in every export format; footnote numbers clickable; Diagram buttons only for code blocks an edit touched; scripts/checks/editing.mjs; every command run in both views without errors |
 | Gemini 4 Carbon | Antigravity | 2026-11-27 | PDF/HTML export: centered block images, missing-image boxes, form/frame HTML stripped while keeping task checkboxes; standalone `<script>` hidden in rendered view; page preview refresh cleanup |
 | Claude Opus 5.5 | Claude Code | 2026-11-30 | Dependabot PRs #39–#43 checked and merged; 0.15.1 release: version bump, notes, draft, PKGBUILD checksum, website rebuild |
+| Claude Opus 5.5 | Claude Code | 2026-11-30 | Vim: zt / zz / zb right after a jump in the same frame (60Gzt) land in the right place (scripts/checks/vim.mjs) |
