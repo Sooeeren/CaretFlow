@@ -226,4 +226,4 @@ Add a row when you finish a piece of work (newest last). Keep it short.
 | Claude Opus 5.5 | Claude Code | 2026-11-30 | Vim: zt / zz / zb right after a jump in the same frame (60Gzt) land in the right place (scripts/checks/vim.mjs) |
 | Claude Opus 5.5 | Claude Code | 2026-11-30 | 0.15.2 release: version bump, notes, draft, PKGBUILD checksum, website rebuild |
 | Claude Opus 5.5 | Claude Code | 2026-12-01 | Math: formulas in pasted rich text, typed `$$…$$` no longer lost, one-line `$$…$$` as display math (src/math.js, scripts/checks/math.mjs) |
-| Claude Opus 5.5 | Claude Code | 2026-12-01 | 0.15.3 release: version bump, notes, draft, PKGBUILD checksum |
+| Claude Opus 5.5 | Claude Code | 2026-12-01 | 0.15.3 release: version bump, notes, draft, PKGBUILD checksum, website rebuild |
