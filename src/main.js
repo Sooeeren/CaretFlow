@@ -34,6 +34,7 @@ import { frontmatter as frontmatterPlugin, frontmatterCommand, sourceFrontmatter
 import { pageBreak as pageBreakPlugin, insertPageBreakCommand, PAGE_BREAK_HTML, callouts as calloutPlugins, calloutConfig, CALLOUTS } from './blocks.js'
 import { toc as tocPlugin, insertTocCommand, TOC_MARKDOWN, slugify } from './toc.js'
 import { listMarkers } from './listmarkers.js'
+import { mathPlugins } from './math.js'
 import { footnotePlugin } from './footnotes.js'
 import { registerSource, sourceChanged, documentLoaded, blockHelpers, openAiPanel, currentIssues } from './writing.js'
 import { initWriting, writingPlugin, writingSourceExtension, writingSettingsChanged, writingStatus, togglePanel as toggleWritingPanel, nextIssueMenu, dictionaryEditor, languagesEditor, WORDS_FILE } from './writing.js'
@@ -564,7 +565,7 @@ async function createEditor(markdown) {
   // write list bullets and rules the way this document already does (`-` unless it uses `*` or `+`)
   const style = markdownStyle(markdown)
   c.editor.config((ctx) => ctx.update(remarkStringifyOptionsCtx, (o) => ({ ...o, ...style })))
-  c.editor.config(calloutConfig).config(imageSizeConfig).use(imageSizeRemark).use(imageSizeProse).use(underlinePlugin).use(pageBreakPlugin).use(tocPlugin({ jump: (h) => jumpToHeading(h) })).use(listMarkers).use(footnotePlugin).use(htmlRendering({ resolveSrc })).use(frontmatterPlugin).use(calloutPlugins).use(findPlugin).use(writingProse).use(caretProse).use(autocorrectInput)
+  c.editor.config(calloutConfig).config(imageSizeConfig).use(imageSizeRemark).use(imageSizeProse).use(underlinePlugin).use(pageBreakPlugin).use(tocPlugin({ jump: (h) => jumpToHeading(h) })).use(mathPlugins).use(listMarkers).use(footnotePlugin).use(htmlRendering({ resolveSrc })).use(frontmatterPlugin).use(calloutPlugins).use(findPlugin).use(writingProse).use(caretProse).use(autocorrectInput)
   c.on((api) => api.updated((_ctx, doc, prev) => c === crepe && onDocUpdated(doc, prev)))
   await c.create()
   crepe = c

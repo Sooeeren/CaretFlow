@@ -112,6 +112,7 @@ likewise `--export-odt`, `--export-epub`, `--export-tex`, `--export-txt` (with t
 - **Mermaid**: Insert → Mermaid Diagram… (`Ctrl+Shift+D`) opens a template gallery. With the
   [Diagram Editor](#diagram-editor) extension, diagrams can also be drawn.
 - **Math** is rendered with KaTeX, inline (`Ctrl+Shift+E`) or as a block (`Ctrl+Shift+M`).
+  A line with just `$$…$$` is a block too, and formulas in pasted rich text are recognized.
 - **Pasting** (Edit menu or right-click): **Paste** (`Ctrl+V`) keeps links and formatting;
   **Paste as Plain Text** (`Ctrl+Shift+V`) puts in only the text, without links, bold, headings or
   lists, and leaves Markdown characters as they are; **Paste as Markdown** (`Ctrl+Alt+Shift+V`)

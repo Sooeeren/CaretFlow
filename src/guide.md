@@ -107,6 +107,8 @@ Long code lines continue on the next line. To scroll sideways instead, turn off 
 
 ## Math
 
+Type `$…$` inside a sentence, or `$$…$$` on a line of its own for a formula that stands alone:
+
 $$
 \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
 $$

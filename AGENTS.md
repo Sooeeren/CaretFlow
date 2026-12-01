@@ -81,6 +81,7 @@ These decide most design questions:
 | `src/imagesize.js` | Image size: right-click sizes and Format → Image Size, saved as Typora's `<img style="zoom:50%">` or a pixel `width`; keeps the alt text Milkdown's image block dropped |
 | `src/imageview.js` | Images in the rendered view: full-screen button and viewer, the caption (alt text) hidden unless shown (`settings.showAltText`) or being edited |
 | `src/toc.js` | Table of contents: a `[TOC]` line shown as a live heading list, linked in exports (`renderToc`) |
+| `src/math.js` | One-line `$$…$$` as display math, the typing rule for `$…$` / `$$…$$` (in place of Crepe's), formulas in pasted rich text |
 | `src/listmarkers.js`, `src/footnotes.js` | Lettered / roman numbers of nested ordered lists (Milkdown draws list markers itself); footnotes numbered in order, click to jump between reference and note |
 | `src/style.css` | Themes (CSS variables per `data-theme`) and all styles |
 | `src/guide.md` | Help → Markdown Guide (shown in the app) |
@@ -98,7 +99,7 @@ These decide most design questions:
 | `src-tauri/src/mcp.rs` | The MCP server (Streamable HTTP on 127.0.0.1, token) and the `caretflow --mcp` stdio bridge; unit tests run in CI |
 | `src/html.js` | HTML in Markdown shown rendered (cleaned with DOMPurify) and edited as source on click; Markdown between lone `<div align=…>` / `</div>` lines styled like on GitHub |
 | `src/frontmatter.js` | Front matter (`---` YAML / `+++` TOML at the top): parsed with remark-frontmatter, shown as a properties panel, edited as text on click |
-| `scripts/checks/` | UI checks: scene modules for `scripts/screenshots.mjs --extra` that print PASS/FAIL (extensions, AI, MCP, the Diagram Editor, HTML, front matter, right-click, image size and image viewing, cat styles and custom themes, exports, source/rendered round trip, editor/export spacing, Vim and the cursor on a mode change, page preview scrolling, wrapped code lines, Customize Menus, code block tools and the title bar in narrow windows, sub-point numbers, footnotes, broken images and the view on a mode change) |
+| `scripts/checks/` | UI checks: scene modules for `scripts/screenshots.mjs --extra` that print PASS/FAIL (extensions, AI, MCP, the Diagram Editor, HTML, front matter, right-click, image size and image viewing, cat styles and custom themes, exports, source/rendered round trip, editor/export spacing, Vim and the cursor on a mode change, page preview scrolling, wrapped code lines, Customize Menus, code block tools and the title bar in narrow windows, sub-point numbers, footnotes, broken images and the view on a mode change, math) |
 | `.github/workflows/check.yml` | Compiles the app on Windows and Linux, and a debug APK, for every push and pull request |
 | `docs/` | User docs: `SHORTCUTS.md`, `FEATURES.md`, `ANDROID.md`, `EXTENSIONS.md`, `CLOUD-SYNC.md`, `AI.md`, `MCP.md` (also opened in the app), `LANGUAGETOOL.md`, `NOTES.md`; `BUILDING.md`, `RELEASING.md` for developers |
 | `scripts/ai-stats.mjs` | Counts lines per model for the About dialog |
@@ -224,3 +225,4 @@ Add a row when you finish a piece of work (newest last). Keep it short.
 | Claude Opus 5.5 | Claude Code | 2026-11-30 | Dependabot PRs #39–#43 checked and merged; 0.15.1 release: version bump, notes, draft, PKGBUILD checksum, website rebuild |
 | Claude Opus 5.5 | Claude Code | 2026-11-30 | Vim: zt / zz / zb right after a jump in the same frame (60Gzt) land in the right place (scripts/checks/vim.mjs) |
 | Claude Opus 5.5 | Claude Code | 2026-11-30 | 0.15.2 release: version bump, notes, draft, PKGBUILD checksum, website rebuild |
+| Claude Opus 5.5 | Claude Code | 2026-12-01 | Math: formulas in pasted rich text, typed `$$…$$` no longer lost, one-line `$$…$$` as display math (src/math.js, scripts/checks/math.mjs) |
