@@ -3,7 +3,7 @@ import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import katex from 'katex'
 import katexCss from 'katex/dist/katex.min.css?inline'
-import { languages } from '@codemirror/language-data'
+import { codeLanguages } from './fasta.js'
 import { LanguageDescription } from '@codemirror/language'
 import { highlightCode } from '@lezer/highlight'
 import { isAbs, join, relative, decodeSrc, encodeSrc } from './paths.js'
@@ -27,7 +27,7 @@ async function highlightBlocks(html) {
   for (let m; (m = re.exec(html)); ) {
     const lang = m[1]
     if (lang === 'mermaid') continue
-    const desc = LanguageDescription.matchLanguageName(languages, lang, true)
+    const desc = LanguageDescription.matchLanguageName(codeLanguages, lang, true)
     if (!desc) continue
     let support
     try {

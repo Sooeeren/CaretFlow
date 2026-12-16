@@ -50,7 +50,7 @@ It is built around a few simple ideas:
 - **Live rendered editing** of headings, lists, task lists, tables, quotes, links and images.
 - **Math** with KaTeX, **Mermaid diagrams** with a gallery of starting points, **callouts**
   (`> [!NOTE]`), **front matter** as a properties panel, and a live **table of contents** (`[TOC]`).
-- **Code blocks** with syntax highlighting for dozens of languages, line numbers and one-click copy.
+- **Code blocks** with syntax highlighting for dozens of languages (FASTA sequences too), line numbers and one-click copy.
 - **Source mode** (`Ctrl+/`) with syntax colors, and optional **Vim keybindings**: visual block,
   macros, registers, `:w`, `:q` and more.
 - **Images** pasted or dropped from anywhere: copied to `./assets`, a folder of your choice, or

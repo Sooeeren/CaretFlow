@@ -4,7 +4,7 @@ import { EditorState, EditorSelection, Compartment } from '@codemirror/state'
 import { vim, getCM, Vim } from '@replit/codemirror-vim'
 import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo } from '@codemirror/commands'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
-import { languages } from '@codemirror/language-data'
+import { codeLanguages } from './fasta.js'
 import { yamlFrontmatter } from '@codemirror/lang-yaml'
 import { syntaxHighlighting, HighlightStyle, indentOnInput, bracketMatching } from '@codemirror/language'
 import {
@@ -287,7 +287,7 @@ export function createSource(parent, { text, onChange, onSelection, vim: vimOn =
         highlightSelectionMatches(),
         EditorView.lineWrapping,
         // a YAML block at the top is front matter, not a heading
-        yamlFrontmatter({ content: markdown({ base: markdownLanguage, codeLanguages: languages }) }),
+        yamlFrontmatter({ content: markdown({ base: markdownLanguage, codeLanguages }) }),
         syntaxHighlighting(style),
         syntaxHighlighting(codeStyle), // code inside fences: same colors as code blocks and exports
         search({ top: true, createPanel: () => ({ dom: document.createElement('span') }) }),

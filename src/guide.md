@@ -105,6 +105,13 @@ function greet(name) {
 
 Long code lines continue on the next line. To scroll sideways instead, turn off **View → Wrap Code Lines** (`Alt+Z`).
 
+DNA, RNA and protein sequences go in a `fasta` block; each base gets its own color:
+
+```fasta
+>seq1 example gene
+ATGGCGTACGCTAGCTTAA
+```
+
 ## Math
 
 Type `$…$` inside a sentence, or `$$…$$` on a line of its own for a formula that stands alone:

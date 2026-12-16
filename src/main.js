@@ -23,6 +23,7 @@ import * as P from './paths.js'
 import { underline as underlinePlugin, toggleUnderlineCommand, underlineSchema } from './underline.js'
 import { syntaxHighlighting } from '@codemirror/language'
 import { codeStyle, TOKEN_VARS } from './codestyle.js'
+import { codeLanguages } from './fasta.js'
 import { createLineNumbers } from './linenumbers.js'
 import { drawnCaretPlugin } from './caret.js'
 import { htmlRendering } from './html.js'
@@ -546,7 +547,7 @@ async function createEditor(markdown) {
     featureConfigs: {
       [Crepe.Feature.ImageBlock]: { onUpload: storeImageFile, proxyDomURL: resolveSrc },
       // codeStyle instead of Crepe's default One Dark theme, so code looks like it does in exports
-      [Crepe.Feature.CodeMirror]: { theme: syntaxHighlighting(codeStyle), renderPreview, previewOnlyByDefault: true },
+      [Crepe.Feature.CodeMirror]: { theme: syntaxHighlighting(codeStyle), languages: codeLanguages, renderPreview, previewOnlyByDefault: true },
       [Crepe.Feature.Placeholder]: { text: 'Start writing…  (type / for blocks)', mode: 'doc' },
       [Crepe.Feature.Toolbar]: {
         // add Underline to the selection toolbar, next to bold / italic / strikethrough

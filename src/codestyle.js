@@ -2,9 +2,13 @@
 // they all look the same. The colors are CSS variables (--tok-*, per theme in style.css); export.js
 // copies the export theme's values into the exported file.
 import { HighlightStyle } from '@codemirror/language'
-import { tags as t } from '@lezer/highlight'
+import { tags as t, Tag } from '@lezer/highlight'
 
 export const TOKEN_VARS = ['--tok-keyword', '--tok-string', '--tok-number', '--tok-comment', '--tok-function', '--tok-type', '--tok-property', '--tok-tag', '--tok-operator', '--tok-meta', '--tok-invalid']
+
+// DNA/RNA bases in FASTA blocks (fasta.js): tags of their own, so source mode's Markdown styles
+// (which mute meta) can't recolor them
+export const baseTags = { a: Tag.define(), c: Tag.define(), g: Tag.define(), t: Tag.define() }
 
 export const codeStyle = HighlightStyle.define([
   { tag: [t.keyword, t.modifier, t.self], color: 'var(--tok-keyword)' },
@@ -18,6 +22,10 @@ export const codeStyle = HighlightStyle.define([
   { tag: [t.operator, t.derefOperator, t.escape], color: 'var(--tok-operator)' },
   { tag: [t.meta, t.processingInstruction, t.annotation], color: 'var(--tok-meta)' },
   { tag: t.invalid, color: 'var(--tok-invalid)' },
+  { tag: baseTags.a, color: 'var(--tok-string)' },
+  { tag: baseTags.c, color: 'var(--tok-number)' },
+  { tag: baseTags.g, color: 'var(--tok-meta)' },
+  { tag: baseTags.t, color: 'var(--tok-property)' },
   { tag: t.strong, fontWeight: 'bold' },
   { tag: t.emphasis, fontStyle: 'italic' },
   { tag: t.strikethrough, textDecoration: 'line-through' },

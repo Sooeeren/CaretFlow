@@ -96,6 +96,9 @@ likewise `--export-odt`, `--export-epub`, `--export-tex`, `--export-txt` (with t
   Preferences → Editing → Wrap long code lines. The language button and Copy sit beside the first
   line and never over code: a first line too long for that (with wrapping off) moves them into a
   row of their own.
+- **FASTA** sequences in a ```` ```fasta ```` block (also `fa`, `fna`, `faa`): header IDs and
+  descriptions are colored, and DNA/RNA bases get one color each (A, C, G, T/U), in the editor,
+  source mode and every export. Protein sequences stay plain.
 - **Front matter** (the `---` YAML block at the top of a file, used by Jekyll, Hugo, Obsidian and
   Pandoc; TOML `+++` too) shows as a properties panel: keys on the left, lists as chips. Click it, or
   press `Enter` when it is selected, to edit the YAML; `Ctrl+Enter` or clicking elsewhere finishes,
