@@ -32,5 +32,7 @@ cp -a %{payload}/. %{buildroot}/
 
 %files
 /usr/bin/caretflow
+# GStreamer plugin Tauri 2.13+ installs for media from the asset protocol
+/usr/lib/CaretFlow/
 /usr/share/applications/*.desktop
 /usr/share/icons/hicolor/*/apps/caretflow.png
