@@ -229,3 +229,4 @@ Add a row when you finish a piece of work (newest last). Keep it short.
 | Claude Opus 5.5 | Claude Code | 2026-12-01 | Math: formulas in pasted rich text, typed `$$…$$` no longer lost, one-line `$$…$$` as display math (src/math.js, scripts/checks/math.mjs) |
 | Claude Opus 5.5 | Claude Code | 2026-12-01 | 0.15.3 release: version bump, notes, draft, PKGBUILD checksum, website rebuild |
 | Claude Opus 5.5 | Claude Code | 2026-12-16 | FASTA code blocks: headers and DNA/RNA bases colored in the editor, source mode and exports (src/fasta.js, scripts/checks/fasta.mjs) |
+| Claude Opus 5.5 | Claude Code | 2026-12-16 | Dependabot PRs #44–#52 merged (Tauri 2.13 with gtk 0.19 / webkit2gtk 3 in #53); 0.15.4 release |
