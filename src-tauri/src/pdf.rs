@@ -62,7 +62,7 @@ pub async fn export(app: AppHandle, url: String, out: String, opts: PdfOptions) 
         // let fonts, images and layout settle
         tokio::time::sleep(Duration::from_millis(500)).await;
 
-        let raw = tmp_path(&out);
+        let raw = tmp_path();
         print_to_pdf(&win, &raw, &opts).await?;
         let r = postprocess(&raw, Path::new(&out), &opts);
         let _ = std::fs::remove_file(&raw);
@@ -81,7 +81,7 @@ pub async fn export_android(html: String, out: String, opts: PdfOptions) -> Resu
     if !Path::new(&html).is_file() {
         return Err(format!("the export page is missing: {html}"));
     }
-    let raw = tmp_path(&out);
+    let raw = tmp_path();
     let (w, h) = page_mm(&opts);
     let raw_s = raw.to_string_lossy().to_string();
     let margin = opts.margin_mm;
@@ -96,10 +96,13 @@ pub async fn export_android(html: String, out: String, opts: PdfOptions) -> Resu
     r
 }
 
-fn tmp_path(out: &str) -> PathBuf {
-    let mut p = PathBuf::from(out).into_os_string();
-    p.push(".caretflow-raw.pdf");
-    PathBuf::from(p)
+/// The unstamped PDF goes to the temp folder, so nothing but the PDF itself appears next to it.
+fn tmp_path() -> PathBuf {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    std::env::temp_dir().join(format!("caretflow-raw-{}-{nanos}.pdf", std::process::id()))
 }
 
 fn page_mm(o: &PdfOptions) -> (f64, f64) {

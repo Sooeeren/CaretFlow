@@ -2569,7 +2569,8 @@ async function exportPdfTo(out, options) {
     inlineKatex: true,
     forPdf: true,
   })
-  const tmp = out.replace(/\.pdf$/i, '') + '.caretflow-tmp.html'
+  // in the temp folder, not next to the PDF: a crash or a locked file would leave it in the user's folder
+  const tmp = P.join(await invoke('temp_dir'), `export-${Date.now().toString(36)}.caretflow-tmp.html`)
   await invoke('write_text', { path: tmp, content: htmlDoc })
   try {
     await invoke('export_pdf', { url: convertFileSrc(tmp), out, options, html: tmp })
