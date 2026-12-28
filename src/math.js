@@ -63,10 +63,11 @@ const displayRemark = $remark('cfMathDisplay', () => () => (tree, file) => {
 // ￼ stands for a node in the text (a formula, an image): Crepe's own rule took a formula
 // between two dollar signs for text and replaced it
 const TYPED = /(^|[^$])(\${1,2})([^$￼]+)\2$/
-const CREPE_RULE = /\$([^\s$](?:[^$]*[^\s$])?)\$$/.source
+// that rule is found by what it does, not by its pattern: Crepe 7.26 changed the pattern, and both ran
+const isCrepeRule = (r) => r.match instanceof RegExp && r.match.test('$x$')
 
 const typedRule = $inputRule((ctx) => {
-  ctx.update(inputRulesCtx, (rules) => rules.filter((r) => r.match?.source !== CREPE_RULE))
+  ctx.update(inputRulesCtx, (rules) => rules.filter((r) => !isCrepeRule(r)))
   return new InputRule(TYPED, (state, match, start, end) => {
     const [, before, dollars, tex] = match
     const { code_block, paragraph, math_inline } = state.schema.nodes
