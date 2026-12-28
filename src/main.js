@@ -1190,14 +1190,44 @@ async function checkExternal() {
   }
 }
 
+let barAnswer = null // resolves the question in the bar (askInBar), if there is one
 function showNotice(msg, actions = []) {
+  answerBar() // another notice takes its place
   const n = $('#notice')
   n.innerHTML = ''
   n.append(el('span', {}, msg), el('span', { class: 'spacer' }))
   for (const a of actions) n.append(el('button', { onclick: a.fn }, a.label))
   n.hidden = false
 }
-const hideNotice = () => ($('#notice').hidden = true)
+const hideNotice = () => {
+  if (!barAnswer) $('#notice').hidden = true
+}
+/**
+ * A question nobody asked for, in the bar above the text: it comes up while people already type, and
+ * a dialog would take those keys (Enter picked its main button, Escape in Vim turned it down).
+ * It stays until a button is clicked, also when files are opened or saved. → the button's value, or
+ * null if another notice took its place.
+ */
+function askInBar(msg, buttons) {
+  return new Promise((resolve) => {
+    const click = (value) => () => {
+      answerBar(value)
+      if (!IS_ANDROID) focusEditor() // there it would open the keyboard
+    }
+    showNotice(
+      msg,
+      buttons.map((b) => ({ label: b.label, fn: click(b.value) })),
+    )
+    barAnswer = resolve
+  })
+}
+function answerBar(value = null) {
+  if (!barAnswer) return
+  const resolve = barAnswer
+  barAnswer = null
+  $('#notice').hidden = true
+  resolve(value)
+}
 
 // ════════════════════════════════════════ images
 // What happens to a pasted or dropped image (Preferences → Editing, Insert → When Adding Images)
@@ -2960,11 +2990,25 @@ function showAbout() {
 }
 
 // ── updates (lazy, see updater.js). Automatic checks only after the user agreed once.
+let updateInBar = false
+/** An update found by an automatic check, announced in the bar; true when the user wants to see it. */
+async function announceUpdate(version) {
+  if (!$('#notice').hidden) return false // offered again at the next check
+  updateInBar = true
+  const r = await askInBar(`CaretFlow ${version} is available. You have ${APP_VERSION}.`, [
+    { label: 'Later', value: false },
+    { label: 'Show Update…', value: true },
+  ])
+  updateInBar = false
+  return r === true
+}
+
 async function checkUpdates(manual) {
+  if (manual && updateInBar) answerBar() // its dialog comes up now
   // Android: a new APK on GitHub, installed by Android itself
-  if (IS_ANDROID) return (await import('./android.js')).checkForUpdates({ manual })
+  if (IS_ANDROID) return (await import('./android.js')).checkForUpdates({ manual, announce: announceUpdate })
   const { checkForUpdates } = await import('./updater.js')
-  const ctx = { el, dialog, toast, settings, saveSettings, confirmDiscard, openUrl, version: APP_VERSION }
+  const ctx = { el, dialog, toast, settings, saveSettings, confirmDiscard, openUrl, announce: announceUpdate, version: APP_VERSION }
   return checkForUpdates(ctx, { manual })
 }
 
@@ -2981,15 +3025,16 @@ async function startupUpdateCheck() {
   if (import.meta.env.DEV) return
   if (!$('#modal').hidden) return // e.g. --about; ask next time
   if (settings.updateCheck === null) {
-    const r = await dialog({
-      title: 'Check for updates automatically?',
-      body: 'CaretFlow can look on GitHub for a new version when it starts and offer to install it. Only the version file is downloaded; nothing about you or your documents is sent. You can change this in Preferences.',
-      buttons: [
-        { label: 'No Thanks', value: false, cancel: true },
-        { label: 'Check Automatically', value: true, primary: true },
+    if (!$('#notice').hidden) return // something about the document comes first; ask next time
+    const r = await askInBar(
+      'Look on GitHub for a new version when CaretFlow starts? Only the version file is downloaded; nothing about you or your documents is sent. You can change this in Preferences.',
+      [
+        { label: 'No Thanks', value: false },
+        { label: 'Check Automatically', value: true },
       ],
-    })
-    settings.updateCheck = r === true
+    )
+    if (r === null) return // not answered
+    settings.updateCheck = r
     saveSettings()
   }
   if (!settings.updateCheck) return

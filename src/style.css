@@ -380,6 +380,12 @@ body.cf-hide-captions .milkdown .milkdown-image-block:not(.cf-caption-open) > .c
   color: var(--fg-strong);
 }
 #notice .spacer { flex: 1; }
+#notice button { flex: none; }
+/* phones: the buttons below the text instead of squeezing it */
+@media (max-width: 520px) {
+  #notice { flex-wrap: wrap; }
+  #notice span:first-child { flex-basis: 100%; }
+}
 #notice button, .modal-btns button, #findbar button, .pref-row button {
   border: 1px solid var(--border);
   background: var(--bg);

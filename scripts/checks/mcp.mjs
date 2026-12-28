@@ -68,8 +68,8 @@ export const scenes = {
       const start = log.find((x) => x[0] === 'start')
       check('server starts with the port and a long token', start && start[1].port === 38457 && /^[0-9a-f]{64}$/.test(start[1].token), JSON.stringify(start))
 
-      const before = await page.$eval('#wysiwyg .ProseMirror', (e) => e.textContent)
       let r = await call('get_document')
+      const before = r?.result?.markdown
       check('get_document returns the Markdown', /# A quiet place to write/.test(r?.result?.markdown) && /Welcome\.md$/.test(r?.result?.path), JSON.stringify(r).slice(0, 160))
 
       // select the title; a click can land on the heading's handle instead, so try until it's selected
@@ -109,7 +109,8 @@ export const scenes = {
       r = await call('get_writing_issues')
       check('get_writing_issues answers with a list', Array.isArray(r?.result), JSON.stringify(r).slice(0, 120))
       r = await call('get_document', {}, 'Cursor')
-      check('no tool changed the document', (await page.$eval('#wysiwyg .ProseMirror', (e) => e.textContent)) === before)
+      // the Markdown, not the text on screen: that has the buttons of code blocks, which come and go with scrolling
+      check('no tool changed the document', !!before && r?.result?.markdown === before)
 
       // Preferences: snippets with the exe path, new token restarts the server
       await page.keyboard.press('Control+,')

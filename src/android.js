@@ -637,7 +637,7 @@ function toHex(c) {
 
 // ════════════════════════════════════════ updates: a new APK on GitHub (no in-app installing)
 const LATEST = 'https://api.github.com/repos/Sooeeren/CaretFlow/releases/latest'
-export async function checkForUpdates({ manual = false } = {}) {
+export async function checkForUpdates({ manual = false, announce } = {}) {
   const { el, dialog, toast, settings, saveSettings, openUrl, version } = ctx
   if (manual) toast('Checking for updates…')
   let rel
@@ -654,7 +654,8 @@ export async function checkForUpdates({ manual = false } = {}) {
     if (manual) await dialog({ title: 'You’re up to date', body: `CaretFlow ${version} is the latest version.` })
     return
   }
-  if (!manual && (settings.updateSkip === latest || !document.querySelector('#modal').hidden)) return
+  // an automatic check only announces it, see updater.js
+  if (!manual && (settings.updateSkip === latest || !(await announce(latest)))) return
   const apk = (rel.assets || []).find((a) => /\.apk$/i.test(a.name) && !/debug/i.test(a.name))
   const notes = String(rel.body || '')
     .replace(/\r/g, '')

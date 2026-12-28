@@ -222,7 +222,8 @@ like other Material You apps. Exports with the "Same as editor" theme use the Ma
 ## Updates
 
 CaretFlow can check GitHub for a new version when it starts (it asks once; Preferences → Check for
-updates automatically, or Help → Check for Updates…). **Update & Restart** downloads the new version,
+updates automatically, or Help → Check for Updates…). A new version is announced in a bar above the
+text, which never takes the keyboard; **Show Update…** opens the details. **Update & Restart** downloads the new version,
 verifies its signature, installs it and opens CaretFlow again. This works for the Windows installer,
 the AppImage, `.deb` and `.rpm`. `CaretFlow-portable.exe`, the raw binary, the Arch package (updated
 by pacman) and the `.rpm` on systems whose `rpm` only installs GPG-signed packages (Fedora 43 and

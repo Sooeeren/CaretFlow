@@ -14,17 +14,20 @@ const PORTABLE_TARGET = navigator.userAgent.includes('Windows') ? 'windows-x86_6
 let busy = false
 
 /**
- * ctx: { el, dialog, toast, settings, saveSettings, confirmDiscard, openUrl, version }
+ * ctx: { el, dialog, toast, settings, saveSettings, confirmDiscard, openUrl, announce, version }
  * manual = true from Help → Check for Updates (always reports a result, ignores "skip").
+ * An automatic check only announces an update in the bar above the text (ctx.announce): people are
+ * typing then, and Enter in the dialog would install it and restart.
  */
 export async function checkForUpdates(ctx, { manual = false } = {}) {
   if (busy) return
   busy = true
+  let update
+  let portable
   try {
     const kind = await invoke('install_kind').catch(() => 'portable')
-    const portable = !SELF_UPDATING.includes(kind)
+    portable = !SELF_UPDATING.includes(kind) && kind
     if (manual) ctx.toast('Checking for updates…')
-    let update
     try {
       update = await check({ timeout: 15000, ...(portable ? { target: PORTABLE_TARGET } : {}) })
     } catch (e) {
@@ -36,9 +39,16 @@ export async function checkForUpdates(ctx, { manual = false } = {}) {
       if (manual) await ctx.dialog({ title: 'You’re up to date', body: `CaretFlow ${ctx.version} is the latest version.` })
       return
     }
-    // automatic checks never interrupt another dialog; they offer it again next time
-    if (!manual && (ctx.settings.updateSkip === update.version || !document.querySelector('#modal').hidden)) return update.close()
-    await offer(ctx, update, portable && kind)
+    if (manual) return await offer(ctx, update, portable)
+    if (ctx.settings.updateSkip === update.version) return update.close()
+  } finally {
+    busy = false
+  }
+  // not busy while the bar waits, maybe for hours: Help → Check for Updates must go on working
+  if (!(await ctx.announce(update.version)) || busy) return update.close()
+  busy = true
+  try {
+    await offer(ctx, update, portable)
   } finally {
     busy = false
   }
