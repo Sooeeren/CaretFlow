@@ -48,6 +48,9 @@
     },
     "emscripten-wasm-loader": {
       "nanoid": "^3.3.18"
+    },
+    "micromark-extension-math": {
+      "katex": "$katex"
     }
   }
 }
