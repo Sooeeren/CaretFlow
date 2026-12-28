@@ -16,6 +16,18 @@
     "e14c663642a0b5e1f6ad1cf07d466f0f489ee545": {
       "model": "Claude Opus 5.6",
       "note": "Update bar; committed without a trailer"
+    },
+    "797739bf6b65606fe7441acf535d53be7a86b629": {
+      "model": "Claude Opus 5.6",
+      "note": "Auto-save and automatic Cloud Sync; committed without a trailer"
+    },
+    "dab30f0cb82de29359a24ba4fe6589d09f78d2cb": {
+      "model": "Claude Opus 5.6",
+      "note": "KaTeX; committed without a trailer"
+    },
+    "fc807743d0006b48699a80618e4360283ec16580": {
+      "model": "Claude Opus 5.6",
+      "note": "Math; committed without a trailer"
     }
   }
 }
