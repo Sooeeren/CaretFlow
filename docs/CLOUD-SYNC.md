@@ -105,7 +105,8 @@ red when a sync failed (hover for the reason).
 - **Deleted on one side**: deleted on the other. Files a sync removes from your computer go to the
   **sync trash** (Cloud tab → Sync trash), sorted into folders by date, so you can get them back.
 - **Safety check**: if a sync would delete many files at once, or one side is suddenly empty (a wrong
-  address, an unplugged drive), CaretFlow asks first. Cancel, keep the files, or go ahead.
+  address, an unplugged drive), CaretFlow asks first. Cancel, keep the files, or go ahead. An automatic sync stops instead and says so
+  in a bar above the text; **Review…** there (or the Cloud button) looks again and asks.
 - **The open document**: if a sync downloads a newer version of the file you are editing, CaretFlow
   reloads it when you have no unsaved changes, or asks whether to reload or keep yours.
 - Changing the service, address, local folder or file types starts fresh: the next sync compares

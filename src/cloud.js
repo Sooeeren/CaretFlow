@@ -56,6 +56,8 @@ const size = (n) => (n == null ? '' : n < 1024 ? `${n} B` : n < 1048576 ? `${(n 
 
 class CloudError extends Error {}
 class Cancelled extends Error {}
+/** An automatic sync stopped before deleting many files; the message says what it would have done. */
+class NeedsReview extends Error {}
 
 async function http(req) {
   const r = await invoke('cloud_http', { req })
@@ -471,7 +473,23 @@ let again = false
 let progress = ''
 const emit = () => listeners.forEach((f) => f())
 
-/** Sync now. auto = started by a timer or a save: no dialogs except the mass-delete question. */
+/**
+ * An automatic sync never opens a dialog: people are typing then, and Enter would delete the files. It
+ * stops instead, and Review… starts a new sync that asks (this one's file list may be hours old by then).
+ */
+let reviewAsked = false // in the bar now, or put off with Not Now; the Cloud button still shows it
+async function askReview(msg) {
+  if (reviewAsked) return
+  reviewAsked = true
+  const r = await ctx.askInBar('cloud', `Cloud Sync is paused: ${msg}`, [
+    { label: 'Not Now', value: 'later' },
+    { label: 'Review…', value: 'review' },
+  ])
+  if (r === 'review') return sync()
+  if (r === null) reviewAsked = false // another notice took its place
+}
+
+/** Sync now. auto = started by a timer or a save: no dialogs. */
 export async function sync({ auto = false } = {}) {
   if (!configured()) {
     if (!auto) {
@@ -486,6 +504,10 @@ export async function sync({ auto = false } = {}) {
     return
   }
   busy = true
+  if (!auto) {
+    ctx.closeBar('cloud')
+    reviewAsked = false
+  }
   progress = 'Connecting…'
   emit()
   const st = currentState()
@@ -504,6 +526,7 @@ export async function sync({ auto = false } = {}) {
     }
     st.error = e instanceof CloudError ? e.message : String(e?.message || e)
     ctx.log('cloud sync failed:', e)
+    if (e instanceof NeedsReview) askReview(e.message)
   }
   saveState()
   busy = false
@@ -555,6 +578,7 @@ async function runSync(st, summary, auto) {
   const emptied = dels.length > 0 && (remote.size === 0 || local.size === 0)
   if ((dels.length >= 5 && dels.length > known * 0.3) || emptied) {
     const where = dels.filter((p) => p.kind === 'del-local').length >= dels.length / 2 ? 'on this computer (they go to the sync trash)' : 'in the cloud'
+    if (auto) throw new NeedsReview(`it would delete ${dels.length} of ${known} files ${where}.`)
     const choice = await ctx.dialog({
       title: 'Delete many files?',
       body: `This sync would delete ${dels.length} of ${known} files ${where}, because they were removed on the other side. If that is not what you expect, check the cloud folder in Preferences.`,

@@ -1059,14 +1059,22 @@ async function openFolderDialog() {
   if (p) setRoot(p, true)
 }
 
-/** quiet: no dialogs (saving while Android puts the app in the background); false when not saved */
-async function save({ quiet = false } = {}) {
+/**
+ * quiet: no dialogs (saving while Android puts the app in the background); false when not saved.
+ * auto: auto-save, while people type: problems show in the bar above the text, because a dialog would
+ * take their keys, and Enter would overwrite what another program wrote.
+ */
+async function save({ quiet = false, auto = false } = {}) {
   if (!S.path) return quiet ? false : saveAs()
   const text = currentText()
   try {
     const m = await invoke('mtime', { path: S.path }).catch(() => 0)
     if (S.mtime && m && m !== S.mtime) {
       if (quiet) return false
+      if (auto) {
+        noteExternalChange(m)
+        return false
+      }
       const r = await dialog({
         title: 'File changed on disk',
         body: `“${P.basename(S.path)}” was modified by another program since it was opened. Overwrite it?`,
@@ -1082,9 +1090,18 @@ async function save({ quiet = false } = {}) {
     return true
   } catch (e) {
     log('save failed:', e)
-    if (!quiet) await dialog({ title: 'Save failed', body: String(e) })
+    if (auto) noteSaveFailed(e)
+    else if (!quiet) await dialog({ title: 'Save failed', body: String(e) })
     return false
   }
+}
+
+/** Stays until a save works; auto-save goes on trying after every edit. */
+function noteSaveFailed(e) {
+  showNotice(`“${P.basename(S.path)}” could not be saved: ${e?.message || e}`, [
+    { label: 'Try Again', fn: () => save() },
+    { label: 'Save As…', fn: () => saveAs() },
+  ])
 }
 
 async function writeDoc(path, text) {
@@ -1136,7 +1153,7 @@ async function saveAs(target) {
 }
 
 const autoSave = debounce(() => {
-  if (settings.autoSave && S.path && S.dirty && !S.externalChange) save()
+  if (settings.autoSave && S.path && S.dirty && !S.externalChange) save({ auto: true })
 }, 1200)
 function scheduleAutoSave() {
   if (settings.autoSave) autoSave()
@@ -1174,23 +1191,28 @@ async function checkExternal() {
       await loadText(text, { keepScroll: true })
       toast('Reloaded — file changed on disk')
     }
-  } else {
-    S.externalChange = true
-    showNotice('This file was changed by another program.', [
-      { label: 'Reload', fn: () => openFile(S.path, { force: true }) },
-      {
-        label: 'Keep mine',
-        fn: () => {
-          S.mtime = m
-          S.externalChange = false
-          hideNotice()
-        },
+  } else noteExternalChange(m)
+}
+
+/** The file has another change (time m) than the one with unsaved edits here; auto-save waits for the answer. */
+function noteExternalChange(m) {
+  S.externalChange = true
+  showNotice('This file was changed by another program.', [
+    { label: 'Reload', fn: () => openFile(S.path, { force: true }) },
+    {
+      label: 'Keep mine',
+      fn: () => {
+        S.mtime = m
+        S.externalChange = false
+        hideNotice()
+        scheduleAutoSave()
       },
-    ])
-  }
+    },
+  ])
 }
 
 let barAnswer = null // resolves the question in the bar (askInBar), if there is one
+let barId = ''
 function showNotice(msg, actions = []) {
   answerBar() // another notice takes its place
   const n = $('#notice')
@@ -1206,9 +1228,9 @@ const hideNotice = () => {
  * A question nobody asked for, in the bar above the text: it comes up while people already type, and
  * a dialog would take those keys (Enter picked its main button, Escape in Vim turned it down).
  * It stays until a button is clicked, also when files are opened or saved. → the button's value, or
- * null if another notice took its place.
+ * null if another notice took its place or closeBar(id) took it away.
  */
-function askInBar(msg, buttons) {
+function askInBar(id, msg, buttons) {
   return new Promise((resolve) => {
     const click = (value) => () => {
       answerBar(value)
@@ -1219,8 +1241,10 @@ function askInBar(msg, buttons) {
       buttons.map((b) => ({ label: b.label, fn: click(b.value) })),
     )
     barAnswer = resolve
+    barId = id
   })
 }
+const closeBar = (id) => barId === id && answerBar()
 function answerBar(value = null) {
   if (!barAnswer) return
   const resolve = barAnswer
@@ -2990,21 +3014,18 @@ function showAbout() {
 }
 
 // ── updates (lazy, see updater.js). Automatic checks only after the user agreed once.
-let updateInBar = false
 /** An update found by an automatic check, announced in the bar; true when the user wants to see it. */
 async function announceUpdate(version) {
   if (!$('#notice').hidden) return false // offered again at the next check
-  updateInBar = true
-  const r = await askInBar(`CaretFlow ${version} is available. You have ${APP_VERSION}.`, [
+  const r = await askInBar('update', `CaretFlow ${version} is available. You have ${APP_VERSION}.`, [
     { label: 'Later', value: false },
     { label: 'Show Update…', value: true },
   ])
-  updateInBar = false
   return r === true
 }
 
 async function checkUpdates(manual) {
-  if (manual && updateInBar) answerBar() // its dialog comes up now
+  if (manual) closeBar('update') // its dialog comes up now
   // Android: a new APK on GitHub, installed by Android itself
   if (IS_ANDROID) return (await import('./android.js')).checkForUpdates({ manual, announce: announceUpdate })
   const { checkForUpdates } = await import('./updater.js')
@@ -3027,6 +3048,7 @@ async function startupUpdateCheck() {
   if (settings.updateCheck === null) {
     if (!$('#notice').hidden) return // something about the document comes first; ask next time
     const r = await askInBar(
+      'updateCheck',
       'Look on GitHub for a new version when CaretFlow starts? Only the version file is downloaded; nothing about you or your documents is sent. You can change this in Preferences.',
       [
         { label: 'No Thanks', value: false },
@@ -3329,6 +3351,8 @@ function loadCloud() {
       el,
       toast,
       dialog,
+      askInBar,
+      closeBar,
       log,
       customSelect,
       showContextMenu,
