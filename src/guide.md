@@ -5,6 +5,7 @@ CaretFlow is an **all-in-one** Markdown editor, fast and minimal: what you type 
 ## Quick start
 
 - `Ctrl+O` open a file, `Ctrl+Shift+O` open a folder, `Ctrl+P` jump to any file in the folder
+- `Ctrl+Shift+S` save as `.md`, or as `.txt` with the same Markdown in it
 - `Ctrl+Shift+P` command palette — every feature is in there
 - `Ctrl+Shift+L` toggle the sidebar (outline, files, folder search, cloud files)
 - `F8` focus mode, `F9` typewriter mode, `Ctrl+Shift+J` zen mode

@@ -135,6 +135,10 @@ likewise `--export-odt`, `--export-epub`, `--export-tex`, `--export-txt` (with t
 The sidebar has an outline, a file tree and folder search; with Cloud Sync on, a **Cloud** tab too.
 `Ctrl+P` jumps to any file in the open folder.
 
+A document can also be a `.txt` file: type a name ending in `.txt` in **Save As…**, or on Windows choose
+**Text** as the file type. It holds the same Markdown as a `.md` file, and opens and saves the same way. (For text
+without the Markdown marks, use File → Export as Other Format → Plain Text.)
+
 What happens to a pasted, dropped or inserted image is up to you (Preferences → Editing, or
 Insert → When Adding Images): copy it to `./assets`, to `./<file name>.assets`, or to a custom
 folder (next to the document or a full path; `${filename}` stands for the document's name), keep

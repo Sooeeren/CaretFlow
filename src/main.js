@@ -1102,8 +1102,14 @@ async function writeDoc(path, text) {
 
 async function saveAs(target) {
   const suggested = S.path || P.join(S.root || '', (firstHeading() || 'Untitled').replace(/[\\/:*?"<>|]+/g, '').slice(0, 60) + '.md')
-  const p =
-    typeof target === 'string' ? target : await pickSave({ defaultPath: suggested, filters: [{ name: 'Markdown', extensions: ['md', 'markdown', 'txt'] }] })
+  // .txt gets the same Markdown, only the ending differs. The current type comes first: Windows
+  // starts with it and adds its ending to a name typed without one (Linux keeps the name as typed).
+  const filters = [
+    { name: 'Markdown', extensions: ['md', 'markdown'] },
+    { name: 'Text', extensions: ['txt'] },
+  ]
+  if (P.extname(suggested) === 'txt') filters.reverse()
+  const p = typeof target === 'string' ? target : await pickSave({ defaultPath: suggested, filters })
   if (!p) return false
   const text = currentText()
   const oldPath = S.path
