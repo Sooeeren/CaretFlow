@@ -28,6 +28,14 @@
     "fc807743d0006b48699a80618e4360283ec16580": {
       "model": "Claude Opus 5.6",
       "note": "Math; committed without a trailer"
+    },
+    "daea0c4ebc59316251bee34f218a9feb72a9b7bf": {
+      "model": "Claude Opus 5.6",
+      "note": "Release 0.15.5; committed without a trailer"
+    },
+    "c92a2e033e4f11c67a60a91c176de5e1bfbc69ea": {
+      "model": "Claude Opus 5.6",
+      "note": "zbus 5.19.1; committed without a trailer"
     }
   }
 }

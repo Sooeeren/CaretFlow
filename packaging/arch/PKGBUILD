@@ -17,7 +17,7 @@ conflicts=('caretflow' 'folio-bin')
 replaces=('folio-bin')
 options=('!strip' '!debug')
 source=("https://github.com/Sooeeren/CaretFlow/releases/download/v${_ver}/CaretFlow_${_ver}_amd64.deb")
-sha256sums=('SKIP')
+sha256sums=('197c031ecdd7cb3e0703920c8b3e4be81fafa7afdd92d8f6dac569fd64e64f3e')
 
 package() {
   bsdtar -xf data.tar.* -C "$pkgdir"
