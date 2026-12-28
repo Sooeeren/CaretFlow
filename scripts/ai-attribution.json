@@ -8,6 +8,14 @@
     "56cca99191da5d660708fc42321d05f763c4eba1": {
       "model": "Claude Opus 5.5",
       "note": "PKGBUILD checksum of the 0.15.4 .deb; the trailer was left off"
+    },
+    "ee6d8c7bcb743c0363d0c0421a1a6d13a329a80d": {
+      "model": "Claude Opus 5.6",
+      "note": "Save As: .txt file type; committed without a trailer"
+    },
+    "e14c663642a0b5e1f6ad1cf07d466f0f489ee545": {
+      "model": "Claude Opus 5.6",
+      "note": "Update bar; committed without a trailer"
     }
   }
 }
